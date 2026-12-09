@@ -6,43 +6,37 @@ int convertHEX2DEC(char letter);
 void printPacket(char packer[],int length);
 void checkSum(char packer[],int length);
 
-void main ()
-{
+void main () {
 	char input[SIZE+1];
 	char packet[(SIZE*2)+7];
 	int length = 3,pos1 = 0,temp;
 	printf("Input: ");
 	scanf("%[^\n]",input);
-	for(int x = 0;input[x] != '\0';x++) // grab string length
-	{
+	// Grab string length
+	for(int x = 0;input[x] != '\0';x++) {
 		length++;
 	}
 	packet[0] = 'A';
 	packet[1] = 'A';
 	//printf("%d\n",length%16);
-	if((length%16) == 0)
-	{
+	if((length%16) == 0) {
 		packet[3] = 0;
 		temp = (length)/16;
 		packet[2] = convertChar2HEX(temp);
 	}
-	else
-	{
+	else {
 		temp = (length)/16;
 		packet[2] = convertChar2HEX(temp);
 		temp = (length%16);
 		packet[3] = convertChar2HEX(temp);
 	}
-	for(int x = 4;x < (length*2)-2;x=x+2)
-	{
-		if((input[pos1]%16) == 0)
-		{
+	for(int x = 4;x < (length*2)-2;x=x+2) {
+		if((input[pos1]%16) == 0) {
 			packet[x+1] = '0';
 			temp = input[pos1]/16;
 			packet[x] = convertChar2HEX(temp);
 		}
-		else
-		{
+		else {
 			temp = (input[pos1]/16);
 			packet[x] = convertChar2HEX(temp);
 			temp = (input[pos1]%16);
@@ -55,103 +49,80 @@ void main ()
 	printf("\n");
 }
 
-void printPacket(char packet[],int length)
-{
-	for(int x = 0; x < length;x++)
-	{
-		if(x%2 == 0)
-		{
+void printPacket(char packet[],int length) {
+	for(int x = 0; x < length;x++) {
+		if(x%2 == 0) {
 			printf("0x");
 		}
-		if(packet[x] > 10)
-		{
+		if(packet[x] > 10) {
 			printf("%c",packet[x]);
 		}
-		else
-		{
+		else {
 			printf("%d",packet[x]);
 		}
-		if(x%2 == 1)
-		{
+		if(x%2 == 1) {
 			printf(" ");
 		}
 	}
 }
 
-void checkSum(char packet[],int length)
-{
+void checkSum(char packet[],int length) {
 	int dec[SIZE+4];
 	int binary[SIZE+3][8]={{0,0,0,0,0,0,0,0}};
 	int pos2 =0,num;
-	for(int x =0; x < length;x=x+2) //convert hex into dec
-	{
+	// Convert hex into dec
+	for(int x =0; x < length;x=x+2) {
 		dec[pos2] = (convertHEX2DEC(packet[x])*16) + convertHEX2DEC(packet[x+1]);
 		pos2++;
 	}
-
-	for(int y = 1; y < (length/2);y++) //convert decimal into binary
-	{
+	// Convert decimal into binary
+	for(int y = 1; y < (length/2);y++) {
 		num = dec[y-1];
-		for(int x = 0;x < 8;x++)
-		{
-			
-			if(num%2 == 1)
-			{
+		for(int x = 0;x < 8;x++) {
+			if(num%2 == 1) {
 				binary[y][x] = 1;
 			}
-			else
-			{
+			else {
 				binary[y][x] = 0;
 			}
 			num = num/2;
 		}
 	}
-	
-	for(int y = 1; y < (length/2);y++) // compare all bytes with xorg, save result onto binary[0]
-	{
-		for(int x = 0;x < 8;x++)
-		{
-			if(!(binary[0][x] == binary[y][x]))
-			{
+	// Compare all bytes with xorg, save result onto binary[0]
+	for(int y = 1; y < (length/2);y++) {
+		for(int x = 0;x < 8;x++) {
+			if(!(binary[0][x] == binary[y][x])) {
 				binary[0][x] = 1;
 			}
-			else
-			{
+			else {
 				binary[0][x] = 0;
 			}
 		}
 	}
-
 	int result = 0,pow = 1;
-	for(int x = 0;x < 8;x++) // convert binary[0] into a decimal
-	{
-		if(binary[0][x] == 1)
-		{
-			if(x == 0)
-			{
+	// Convert binary[0] into a decimal
+	for(int x = 0;x < 8;x++) {
+		if(binary[0][x] == 1) {
+			if(x == 0) {
 				result++;
 			}
-			else
-			{
-				for(int i = 0; i < x;i++)
-				{
+			else {
+				for(int i = 0; i < x;i++) {
 					pow = pow*2;	
 				}
 				result = result+pow;
 				pow = 1;
 			}
 		}	
-
 	}
 	int temp;
-	if(result%16 == 0) //convert decimal result into hex and place onto packet
-	{
+	// Convert decimal result into hex and place onto packet
+	if(result%16 == 0) {
 		packet[length-1] = '0';
 		temp = result/16;
 		packet[length-2] = convertChar2HEX(temp);
 	}
-	else
-	{
+	else {
 		temp = (result/16);
 		packet[length-2] = convertChar2HEX(temp);
 		temp = (result%16);
@@ -159,10 +130,8 @@ void checkSum(char packet[],int length)
 	}
 }
 
-char convertChar2HEX(int letter)
-{
-	switch(letter)	
-	{
+char convertChar2HEX(int letter) {
+	switch(letter) {
 		case 10:
 			return 'A';
 		case 11:
@@ -181,10 +150,9 @@ char convertChar2HEX(int letter)
 			return letter;
 	}
 }
-int convertHEX2DEC(char letter)
-{
-	switch(letter)	
-	{
+
+int convertHEX2DEC(char letter) {
+	switch(letter) {
 		case 'A':
 			return 10;
 		case 'B':
