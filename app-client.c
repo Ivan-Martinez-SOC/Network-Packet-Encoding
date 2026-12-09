@@ -1,9 +1,9 @@
-//modified from https://www.educative.io/edpresso/how-to-implement-tcp-sockets-in-c
-//further modified by Ivan Martinez
+// Modified from https://www.educative.io/edpresso/how-to-implement-tcp-sockets-in-c
+// Further modified by Ivan Martinez
 #include <stdio.h>
 #include <string.h>
-#include <sys/socket.h> //needed for socket related functions
-#include <arpa/inet.h> //needed for internet related functions
+#include <sys/socket.h> // Needed for socket related functions
+#include <arpa/inet.h> // Needed for internet related functions
 #define SIZE 2000
 
 char convertChar2HEX(int letter);
@@ -98,7 +98,7 @@ int main(void) {
     	printf("Error while receiving server's msg\n");
     	return -1;
     }
-    printf("Server's response: %s\n",server_message); //Print out reply from server
+    printf("Server's response: %s\n",server_message); // Print out reply from server
     // Close the socket:
     close(socket_desc);
     return 0;
@@ -126,12 +126,12 @@ void checkSum(char packet[],int length) {
 	int binary[SIZE+3][8]={{0,0,0,0,0,0,0,0}};
 	int pos2 =0,num;
 	for(int x =0; x < length;x=x+2) {
-		//convert hex into dec
+		// Convert hex into dec
 		dec[pos2] = (convertHEX2DEC(packet[x])*16) + convertHEX2DEC(packet[x+1]);
 		pos2++;
 	}
 	for(int y = 1; y < (length/2);y++) {
-		//convert decimal into binary 
+		// Convert decimal into binary 
 		num = dec[y-1];
 		for(int x = 0;x < 8;x++) {
 			if(num%2 == 1) {
@@ -145,7 +145,7 @@ void checkSum(char packet[],int length) {
 	}
 	
 	for(int y = 1; y < (length/2);y++) {
-		// compare all bytes with xorg, save result onto binary[0]
+		// Compare all bytes with xorg, save result onto binary[0]
 		for(int x = 0;x < 8;x++) {
 			if(!(binary[0][x] == binary[y][x])) {
 				binary[0][x] = 1;
@@ -158,7 +158,7 @@ void checkSum(char packet[],int length) {
 
 	int result = 0,pow = 1;
 	for(int x = 0;x < 8;x++) {
-		// convert binary[0] into a decimal
+		// Convert binary[0] into a decimal
 		if(binary[0][x] == 1) {
 			if(x == 0) {
 				result++;
@@ -174,7 +174,7 @@ void checkSum(char packet[],int length) {
 
 	}
 	int temp;
-	//convert decimal result into hex and place onto packet
+	// Convert decimal result into hex and place onto packet
 	if(result%16 == 0) {
 		packet[length-1] = '0';
 		temp = result/16;
